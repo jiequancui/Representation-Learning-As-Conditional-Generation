@@ -1,5 +1,12 @@
-# Knowledge Distillation As Conditional Generation (CondKD) ICLR 2027
+# Representation Learning As Conditional Generation
 
+This repository contains the implementation code for our **ICLR 2027** paper **Knowledge Distillation as Conditional Generation**, [arXiv](https://arxiv.org/pdf/2507.14503).
+
+
+* Our paper ["Knowledge Disitllation as Conditional Generation"](https://arxiv.org/pdf/2507.14503) has been accepted by **ICLR 2027**.
+
+
+# Knowledge Distillation as Conditional Generation (CondKD)
 Knowledge distillation (KD) typically treats the teacher representation as a deterministic target, overlooking the inherent uncertainty of knowledge transfer. In this paper, we reformulate KD as a conditional generative problem and propose Conditional Generation for Knowledge Distillation (CondKD), which models the conditional distribution of teacher representations given the student representation. However, directly applying conditional generation to KD faces two challenges: the curse of high-dimensional optimization and the lack of semantic supervision from labels.
 To address these issues, we introduce a Split Tokenization (SplitTok) strategy, achieving stable and effective unsupervised KD. Additionally, we develop the Distribution Contraction technique to integrate label supervision into the conditional reconstruction process. 
 Our theoretical analysis shows that Distribution Contraction provides a stable gradient surrogate for multi-task learning, enabling efficient supervised training without explicit classification loss on multi-step sampling image representations. With such a simplified and unified objective, our training eliminates heavy hyperparameter tuning and effectively scales to strong training schedules.
