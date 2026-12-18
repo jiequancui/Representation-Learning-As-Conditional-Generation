@@ -1,4 +1,4 @@
-# Generative Distribution Distillation (GenDD)
+# Knowledge Distillation As Conditional Generation (CondKD)
 
 Knowledge distillation (KD) typically treats the teacher representation as a deterministic target, overlooking the inherent uncertainty of knowledge transfer. In this paper, we reformulate KD as a conditional generative problem and propose \textit{Conditional Generation for Knowledge Distillation} (\textit{CondKD}), which models the conditional distribution of teacher representations given the student representation. However, directly applying conditional generation to KD faces two challenges: the curse of high-dimensional optimization and the lack of semantic supervision from labels.
 To address these issues, we introduce a \textit{Split Tokenization (SplitTok)} strategy, achieving stable and effective unsupervised KD. Additionally, we develop the \textit{Distribution Contraction} technique to integrate label supervision into the conditional reconstruction process. 
