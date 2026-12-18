@@ -40,21 +40,27 @@ class DiffModel(nn.Module):
             cls_centers = self.classifier.weight # 100 x 256
             self.register_buffer('cls_centers', cls_centers)
 
+            # layernorm and chunks
+            self.cls_projector = nn.Sequential(nn.LayerNorm(self.feature_dim, elementwise_affine=True))
+            chunk_idx = torch.LongTensor([[i for i in range(self.target_dim//self.token_dim)]])
+            self.register_buffer('chunk_idx', chunk_idx)
+
             # finetune classifier
             self.finetune_classifier = finetune_classifier
             if not finetune_classifier:
                 for param in self.classifier.parameters():
                     param.requires_grad = False
             else:
+                self.classifier = self.model.fc
                 for param in self.parameters():
                     param.requires_grad = False
                 for param in self.classifier.parameters():
                     param.requires_grad = True
+                nn.init.trunc_normal_(self.classifier.weight, std=0.01)
+                if self.classifier.bias is not None:
+                        nn.init.constant_(self.classifier.bias, 0.)
 
-            # layernorm and chunks
-            self.cls_projector = nn.Sequential(nn.LayerNorm(self.feature_dim, elementwise_affine=True))
-            chunk_idx = torch.LongTensor([[i for i in range(self.target_dim//self.token_dim)]])
-            self.register_buffer('chunk_idx', chunk_idx)
+
         elif stage == 'stage-1':
             for param in self.model.fc.parameters():
                 param.requires_grad = False
@@ -128,14 +134,34 @@ class DiffModel(nn.Module):
         sample_features = self.diffloss.sample(z, chunk_idx, temperature=1.0, cfg=2.0)
         sample_features = sample_features.reshape(bsz*2, -1)
         logits = self.classifier(sample_features[:bsz].view(NUM_SAMPLES, x.size(0), -1).mean(0))
+
+        #logits = logits_new
         return [logits, logits_new]
+
+    def forward_train_stage3(self, x):
+        with torch.no_grad():
+            feats, _ = self.model(x, return_features=True)
+        logits = self.model.fc(feats[-1])
+        return torch.Tensor([0]).to(logits), logits
+
+    def forward_test_stage3(self, x):
+        feats, _ = self.model(x, return_features=True)
+        logits = self.model.fc(feats[-1])
+        return [logits, logits]
 
     def forward(self, x, y=None, target_feature=None, weight=None):
         if self.training and self.stage == 'stage-1':
             return self.forward_train_stage1(x)
         elif self.training and self.stage == 'stage-2' and (not self.finetune_classifier):
             return self.forward_train_stage2(x, y, target_feature)
+        elif self.training and self.stage == 'stage-2' and self.finetune_classifier:
+            return self.forward_train_stage3(x)
         elif not self.training and self.stage == 'stage-1':
             return self.forward_test_stage1(x)
-        elif not self.training and self.stage == 'stage-2':
+        elif not self.training and self.stage == 'stage-2' and (not self.finetune_classifier):
             return self.forward_test_stage2(x)
+        elif not self.training and self.stage == 'stage-2' and self.finetune_classifier:
+            return self.forward_test_stage3(x)
+
+
+
