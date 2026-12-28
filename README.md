@@ -77,7 +77,20 @@ bash sh/cc3m_train_res34res18_unsupervised_gendd.sh
 bash sh/cc3m_eval_res34res18_unsupervised_gendd.sh
 ```
 
+
+
 ## Contact
 If you have any questions, feel free to contact us through email (jiequancui@gmail.com) or Github issues. Enjoy!
+
+## Citation
+```
+@inproceedings{cui2027condkd,
+  title     = {Knowledge Distillation as Conditional Generation},
+  author    = {Cui, Jiequan and Zhu, Beier and Xu, Qingshan and Chen, Pengguang and Yu, Bei and Zhang, Hanwang and Hong, Richang},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://arxiv.org/abs/2507.14503}
+}
+```
 
 
